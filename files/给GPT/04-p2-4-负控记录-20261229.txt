@@ -1,0 +1,288 @@
+P2-4 负控记录 · 2026-12-29
+【红线执行注】字节级读写还原；ASCII 波浪号若出现在 traceback 输出中已统一替换为全角 ～。
+
+[NC-1-engine-to-mock]
+target: tests.test_task_runner_engine_mode.TestModeAndInjection.test_engine_mode_calls_injected_engine_once
+file: agent/task_runner.py
+diff (new→old; only listed snippet):
+--- patched (broken)
+        if False:
+            return self._run_engine_path(task, summary)
+--- original (restored)
+        if self.analysis_mode == _ANALYSIS_MODE_ENGINE:
+            return self._run_engine_path(task, summary)
+sha256 before : f44771eb3f300e8c6fa828c1731b3b7d3d4552066d5947bb425483f9df01354a
+sha256 patched: b72b319bc4af735c47c610bcec841cc980b3813a36ecba432109253fe62454b5
+sha256 after  : f44771eb3f300e8c6fa828c1731b3b7d3d4552066d5947bb425483f9df01354a (restored=OK)
+test rc=1 -> RED(expected)
+patched output tail:
+#2 engine 模式恰好调用注入引擎一次。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\desk-top\NVIDIA DGX Spark黑客松\Overflow\agent-arena\tests\test_task_runner_engine_mode.py", line 174, in test_engine_mode_calls_injected_engine_once
+    self.assertEqual(engine.analyze_count, 1)
+    ～～～～～～～～～～～～～～～～^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 1 test in 0.174s
+
+FAILED (failures=1)
+restored rc=0 -> GREEN(expected)
+restored output tail:
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.158s
+
+OK
+
+[NC-2-no-mode-check]
+target: tests.test_task_runner_engine_mode.TestModeAndInjection.test_invalid_mode_fail_closed
+file: agent/task_runner.py
+diff (new→old; only listed snippet):
+--- patched (broken)
+        return _ANALYSIS_MODE_ENGINE if raw == _ANALYSIS_MODE_ENGINE else _ANALYSIS_MODE_MOCK
+--- original (restored)
+        if raw == _ANALYSIS_MODE_ENGINE:
+            return _ANALYSIS_MODE_ENGINE
+        raise ValueError(
+            f"ARENA_ANALYSIS_MODE must be empty/'mock'/'engine', got {raw!r}"
+        )
+sha256 before : f44771eb3f300e8c6fa828c1731b3b7d3d4552066d5947bb425483f9df01354a
+sha256 patched: e6b584fa107b158a3743e8a888cf7fc5ef4625d62edcd260f8fce5ae985be85f
+sha256 after  : f44771eb3f300e8c6fa828c1731b3b7d3d4552066d5947bb425483f9df01354a (restored=OK)
+test rc=1 -> RED(expected)
+patched output tail:
+#4 非法非空 mode → ValueError，不静默回退 mock。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\desk-top\NVIDIA DGX Spark黑客松\Overflow\agent-arena\tests\test_task_runner_engine_mode.py", line 186, in test_invalid_mode_fail_closed
+    with self.assertRaises(ValueError, msg=bad):
+         ～～～～～～～～～～～～～～～～～^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ValueError not raised : ENGINE
+
+----------------------------------------------------------------------
+Ran 1 test in 0.044s
+
+FAILED (failures=1)
+restored rc=0 -> GREEN(expected)
+restored output tail:
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.060s
+
+OK
+
+[NC-3-always-eligible]
+target: tests.test_task_runner_engine_mode.TestT31AndT32.test_engine_result_partial_not_eligible_t31
+file: agent/task_runner.py
+diff (new→old; only listed snippet):
+--- patched (broken)
+        eligible = True  # NC-3: 破坏 eligibility 判定
+--- original (restored)
+        eligible = (result.completion_state == "complete") and candidate
+sha256 before : f44771eb3f300e8c6fa828c1731b3b7d3d4552066d5947bb425483f9df01354a
+sha256 patched: 7de3b49cee63da143ebe78bfa2fbd147363c64628af5c3448eec854abffc2438
+sha256 after  : f44771eb3f300e8c6fa828c1731b3b7d3d4552066d5947bb425483f9df01354a (restored=OK)
+test rc=1 -> RED(expected)
+patched output tail:
+#7 partial / stopped_early → 不 eligible → T-31 → SETTLED。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\desk-top\NVIDIA DGX Spark黑客松\Overflow\agent-arena\tests\test_task_runner_engine_mode.py", line 402, in test_engine_result_partial_not_eligible_t31
+    self.assertFalse(summary["eligible"])
+    ～～～～～～～～～～～～～～～～^^^^^^^^^^^^^^^^^^^^^
+AssertionError: True is not false
+
+----------------------------------------------------------------------
+Ran 1 test in 0.251s
+
+FAILED (failures=2)
+restored rc=0 -> GREEN(expected)
+restored output tail:
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.221s
+
+OK
+
+[NC-4-break-t33]
+target: tests.test_task_runner_engine_mode.TestDeferredFields.test_eligibility_deferred_audit_checkpoint_fields
+file: agent/task_runner.py
+diff (new→old; only listed snippet):
+--- patched (broken)
+        t33_fields = {
+            "submission_status": "submitted",
+            "submission_disposition": "deferred_no_payload",
+            "submission_deferred_reason": "no_payload_adapter_p2",
+            "submit_gate_decision": gate.to_ledger_detail(),
+        }
+--- original (restored)
+        t33_fields = {
+            "submission_status": "deferred",
+            "submission_disposition": "deferred_no_payload",
+            "submission_deferred_reason": "no_payload_adapter_p2",
+            "submit_gate_decision": gate.to_ledger_detail(),
+        }
+sha256 before : f44771eb3f300e8c6fa828c1731b3b7d3d4552066d5947bb425483f9df01354a
+sha256 patched: 4f98618521e21b940bea86f8a407e4f7a0fe12c863c49383887f8ef20bb2f91a
+sha256 after  : f44771eb3f300e8c6fa828c1731b3b7d3d4552066d5947bb425483f9df01354a (restored=OK)
+test rc=1 -> RED(expected)
+patched output tail:
+  File "D:\desk-top\NVIDIA DGX Spark黑客松\Overflow\agent-arena\tests\test_task_runner_engine_mode.py", line 801, in test_eligibility_deferred_audit_checkpoint_fields
+    self.assertEqual(task.get("submission_status"), "deferred")
+    ～～～～～～～～～～～～～～～～^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 'submitted' != 'deferred'
+- submitted
++ deferred
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.152s
+
+FAILED (failures=1)
+restored rc=0 -> GREEN(expected)
+restored output tail:
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.145s
+
+OK
+
+[NC-5-internal-retry]
+target: tests.test_task_runner_engine_mode.TestT31AndT32.test_internal_t32_no_retry
+file: agent/task_runner.py
+diff (new→old; only listed snippet):
+--- patched (broken)
+                if exc.kind not in ("port_unavailable", "internal"):
+                    return self._engine_close_t32(
+--- original (restored)
+                if exc.kind != "port_unavailable":
+                    return self._engine_close_t32(
+sha256 before : f44771eb3f300e8c6fa828c1731b3b7d3d4552066d5947bb425483f9df01354a
+sha256 patched: 0d78e421076e78089455ed19a11172c191a1608a282cbbfa28c540bfea69a83d
+sha256 after  : f44771eb3f300e8c6fa828c1731b3b7d3d4552066d5947bb425483f9df01354a (restored=OK)
+test rc=1 -> RED(expected)
+patched output tail:
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "internal", "scout")
+        ^^^^^^^^^^^^^^^^^^^^
+  File "D:\desk-top\NVIDIA DGX Spark黑客松\Overflow\agent-arena\tests\test_task_runner_engine_mode.py", line 411, in _assert_t32_no_retry
+    self.assertEqual(engine.analyze_count, 1, f"{kind} must not retry")
+    ～～～～～～～～～～～～～～～～^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 3 != 1 : internal must not retry
+
+----------------------------------------------------------------------
+Ran 1 test in 0.159s
+
+FAILED (failures=1)
+restored rc=0 -> GREEN(expected)
+restored output tail:
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.149s
+
+OK
+
+[NC-6-attempts4]
+target: tests.test_task_runner_engine_mode.TestT31AndT32.test_port_unavailable_t11_attempts3_t32
+file: agent/task_runner.py
+diff (new→old; only listed snippet):
+--- patched (broken)
+_PORT_UNAVAILABLE_MAX_ATTEMPTS = 4
+--- original (restored)
+_PORT_UNAVAILABLE_MAX_ATTEMPTS = 3
+sha256 before : f44771eb3f300e8c6fa828c1731b3b7d3d4552066d5947bb425483f9df01354a
+sha256 patched: eca257f1416e5215d97d0324dcfde5516397c77f0ed6a31ac30fbc9e74bcf5cd
+sha256 after  : f44771eb3f300e8c6fa828c1731b3b7d3d4552066d5947bb425483f9df01354a (restored=OK)
+test rc=1 -> RED(expected)
+patched output tail:
+#10 port_unavailable：3 次尝试（含首次）耗尽 → T-32。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\desk-top\NVIDIA DGX Spark黑客松\Overflow\agent-arena\tests\test_task_runner_engine_mode.py", line 468, in test_port_unavailable_t11_attempts3_t32
+    self.assertEqual(engine.analyze_count, 3)
+    ～～～～～～～～～～～～～～～～^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 4 != 3
+
+----------------------------------------------------------------------
+Ran 1 test in 0.158s
+
+FAILED (failures=1)
+restored rc=0 -> GREEN(expected)
+restored output tail:
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.148s
+
+OK
+
+[NC-7-no-catch-exception]
+target: tests.test_task_runner_engine_mode.TestT31AndT32.test_non_analysis_error_exception_t32
+file: agent/task_runner.py
+diff (new→old; only listed snippet):
+--- patched (broken)
+            except TypeError as exc:
+                # NC-7: 仅捕 TypeError，RuntimeError 等会逃逸
+--- original (restored)
+            except Exception as exc:
+                # 非 AnalysisError（含返回非 AnalysisResult）→ internal 类 T-32；
+sha256 before : f44771eb3f300e8c6fa828c1731b3b7d3d4552066d5947bb425483f9df01354a
+sha256 patched: c6a870b52ab8f7a1a0ba69839def8f686460d8d31c9c57feffaa58445d587add
+sha256 after  : f44771eb3f300e8c6fa828c1731b3b7d3d4552066d5947bb425483f9df01354a (restored=OK)
+test rc=1 -> RED(expected)
+patched output tail:
+    return self._run_engine_path(task, summary)
+           ～～～～～～～～～～～～～～～～～～～～～^^^^^^^^^^^^^^^
+  File "D:\desk-top\NVIDIA DGX Spark黑客松\Overflow\agent-arena\agent\task_runner.py", line 602, in _run_engine_path
+    out = self.analysis_engine.analyze(request)
+  File "D:\desk-top\NVIDIA DGX Spark黑客松\Overflow\agent-arena\tests\test_task_runner_engine_mode.py", line 89, in analyze
+    raise self._error
+RuntimeError: unexpected /var/log/app.log crash
+
+----------------------------------------------------------------------
+Ran 1 test in 0.110s
+
+FAILED (errors=1)
+restored rc=0 -> GREEN(expected)
+restored output tail:
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.178s
+
+OK
+
+[NC-8-no-budget-recheck]
+target: tests.test_task_runner_engine_mode.TestT31AndT32.test_port_unavailable_budget_block_no_retry
+file: agent/task_runner.py
+diff (new→old; only listed snippet):
+--- patched (broken)
+                if self._deadline_ok is False:
+--- original (restored)
+                if self._deadline_ok is False or self._budget_ok is False:
+sha256 before : f44771eb3f300e8c6fa828c1731b3b7d3d4552066d5947bb425483f9df01354a
+sha256 patched: 3f054b6d524a887e01d15c39aa613a2c11ee5644a32fa52722ab634710fda753
+sha256 after  : f44771eb3f300e8c6fa828c1731b3b7d3d4552066d5947bb425483f9df01354a (restored=OK)
+test rc=1 -> RED(expected)
+patched output tail:
+T-11 重试前重检 budget：budget_ok=False → 不重试直接 T-32。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\desk-top\NVIDIA DGX Spark黑客松\Overflow\agent-arena\tests\test_task_runner_engine_mode.py", line 531, in test_port_unavailable_budget_block_no_retry
+    self.assertEqual(engine.analyze_count, 1, "budget blocked must not retry")
+    ～～～～～～～～～～～～～～～～^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 3 != 1 : budget blocked must not retry
+
+----------------------------------------------------------------------
+Ran 1 test in 0.170s
+
+FAILED (failures=1)
+restored rc=0 -> GREEN(expected)
+restored output tail:
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.142s
+
+OK
+
+OVERALL: ALL 8 RED+RESTORED（原 7 项 + ZCode 复核修复项 NC-8）
