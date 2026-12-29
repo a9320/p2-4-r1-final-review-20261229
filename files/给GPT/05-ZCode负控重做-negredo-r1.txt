@@ -1,0 +1,13 @@
+ZCode independent redo · P2-4-R1 负控（2 项）· 2026-12-29
+file: agent/task_runner.py
+sha256 before : 9a4c80dbb2bc30d09c5a727227d675b0c93109c14ab05c84a480a2ea47c1d5e2
+sha256 patched: b9125acf223efee5408cbd018db94d61a341de23ba50aad89bb3b9415ff38759 (回退 is not True → is False)
+
+[NC-R1-budget-unknown] target=tests.test_task_runner_engine_mode.TestT31AndT32.test_port_unavailable_budget_unknown_no_retry
+  patched rc=1 (RED(expected)) tail=FAILED (failures=1)
+[NC-R1-deadline-unknown] target=tests.test_task_runner_engine_mode.TestT31AndT32.test_port_unavailable_deadline_unknown_no_retry
+  patched rc=1 (RED(expected)) tail=FAILED (failures=1)
+restored sha=9a4c80dbb2bc30d09c5a727227d675b0c93109c14ab05c84a480a2ea47c1d5e2 restored_ok=True
+[NC-R1-budget-unknown restored] rc=0 (GREEN(expected))
+[NC-R1-deadline-unknown restored] rc=0 (GREEN(expected))
+ALL_OK=True
