@@ -1,0 +1,100 @@
+== P2-4 测试输出（R1 整改后重跑）2026-12-29 22:17:17 ==
+python: Python 3.13.14
+cwd: /d/desk-top/NVIDIA DGX Spark黑客松/Overflow/agent-arena
+
+== 1/4 新增测试 tests.test_task_runner_engine_mode -v ==
+test_analysis_request_fields_and_semantics (tests.test_task_runner_engine_mode.TestAnalysisRequest.test_analysis_request_fields_and_semantics) ... ok
+test_eligibility_deferred_audit_checkpoint_fields (tests.test_task_runner_engine_mode.TestDeferredFields.test_eligibility_deferred_audit_checkpoint_fields) ... ok
+test_mock_path_still_submits (tests.test_task_runner_engine_mode.TestMockPathRegression.test_mock_path_still_submits) ... ok
+test_default_mock_path_unchanged (tests.test_task_runner_engine_mode.TestModeAndInjection.test_default_mock_path_unchanged)
+#1 未设 env 时走 mock 默认路径（不调用注入引擎）。 ... ok
+test_engine_mode_calls_injected_engine_once (tests.test_task_runner_engine_mode.TestModeAndInjection.test_engine_mode_calls_injected_engine_once)
+#2 engine 模式恰好调用注入引擎一次。 ... ok
+test_engine_mode_requires_injected_engine (tests.test_task_runner_engine_mode.TestModeAndInjection.test_engine_mode_requires_injected_engine)
+#3 mode=engine 且无注入引擎 → ValueError（fail-closed）。 ... ok
+test_invalid_mode_fail_closed (tests.test_task_runner_engine_mode.TestModeAndInjection.test_invalid_mode_fail_closed)
+#4 非法非空 mode → ValueError，不静默回退 mock。 ... ok
+test_stop_reason_engine_integration (tests.test_task_runner_engine_mode.TestStopReasonTable.test_stop_reason_engine_integration)
+#12 engine 集成：input_limit/contract/internal/port/deadline/budget/ ... ok
+test_stop_reason_not_copied_directly (tests.test_task_runner_engine_mode.TestStopReasonTable.test_stop_reason_not_copied_directly)
+禁止 AnalysisResult.stop_reason 直接覆盖 task.stop_reason。 ... ok
+test_stop_reason_special_assertions (tests.test_task_runner_engine_mode.TestStopReasonTable.test_stop_reason_special_assertions)
+#12 特别断言：platform_expired 归一化/ledger 保留 expired； ... ok
+test_stop_reason_table_ten_scenarios (tests.test_task_runner_engine_mode.TestStopReasonTable.test_stop_reason_table_ten_scenarios)
+#12 十场景逐条断言映射函数。 ... ok
+test_contract_t32_no_retry (tests.test_task_runner_engine_mode.TestT31AndT32.test_contract_t32_no_retry)
+#8 contract → T-32 直接不重试。 ... ok
+test_engine_result_partial_not_eligible_t31 (tests.test_task_runner_engine_mode.TestT31AndT32.test_engine_result_partial_not_eligible_t31)
+#7 partial / stopped_early → 不 eligible → T-31 → SETTLED。 ... ok
+test_input_limit_t32_no_retry (tests.test_task_runner_engine_mode.TestT31AndT32.test_input_limit_t32_no_retry)
+#8 input_limit → T-32 直接不重试。 ... ok
+test_internal_t32_no_retry (tests.test_task_runner_engine_mode.TestT31AndT32.test_internal_t32_no_retry)
+#8 internal → T-32 直接不重试（max_retries=0）。 ... ok
+test_non_analysis_error_exception_t32 (tests.test_task_runner_engine_mode.TestT31AndT32.test_non_analysis_error_exception_t32)
+#9 非 AnalysisError 异常 → internal 类 T-32。 ... ok
+test_non_analysis_result_internal (tests.test_task_runner_engine_mode.TestT31AndT32.test_non_analysis_result_internal)
+#9 返回非 AnalysisResult → internal 类 T-32。 ... ok
+test_port_unavailable_attempts_audit (tests.test_task_runner_engine_mode.TestT31AndT32.test_port_unavailable_attempts_audit)
+#10 每次 attempt audit 可区分；耗尽保留全部记录。 ... ok
+test_port_unavailable_budget_block_no_retry (tests.test_task_runner_engine_mode.TestT31AndT32.test_port_unavailable_budget_block_no_retry)
+T-11 重试前重检 budget：budget_ok=False → 不重试直接 T-32。 ... ok
+test_port_unavailable_budget_unknown_no_retry (tests.test_task_runner_engine_mode.TestT31AndT32.test_port_unavailable_budget_unknown_no_retry)
+T-11 重试前重检 fail-closed：budget_ok=None（未知）→ 不重试直接 T-32。 ... ok
+test_port_unavailable_deadline_block_no_retry (tests.test_task_runner_engine_mode.TestT31AndT32.test_port_unavailable_deadline_block_no_retry)
+T-11 重试前重检 deadline：deadline_ok=False → 不重试直接 T-32。 ... ok
+test_port_unavailable_deadline_unknown_no_retry (tests.test_task_runner_engine_mode.TestT31AndT32.test_port_unavailable_deadline_unknown_no_retry)
+T-11 重试前重检 fail-closed：deadline_ok=None（未知）→ 不重试直接 T-32。 ... ok
+test_port_unavailable_recovers_before_exhaustion (tests.test_task_runner_engine_mode.TestT31AndT32.test_port_unavailable_recovers_before_exhaustion)
+port_unavailable 首败后成功 → 只记录 2 次 attempt，不 T-32。 ... ok
+test_port_unavailable_t11_attempts3_t32 (tests.test_task_runner_engine_mode.TestT31AndT32.test_port_unavailable_t11_attempts3_t32)
+#10 port_unavailable：3 次尝试（含首次）耗尽 → T-32。 ... ok
+test_redact_posix_and_windows_paths (tests.test_task_runner_engine_mode.TestT32Redaction.test_redact_posix_and_windows_paths) ... ok
+test_t32_checkpoint_error_fields (tests.test_task_runner_engine_mode.TestT32Redaction.test_t32_checkpoint_error_fields)
+#11 checkpoint 记录真实 kind/stage + 脱敏 summary；无固定 stop_detail=internal。 ... ok
+test_t32_error_summary_redacted_all_exits (tests.test_task_runner_engine_mode.TestT32Redaction.test_t32_error_summary_redacted_all_exits)
+#11 checkpoint/audit/evidence 全部只记录同一份脱敏摘要。 ... ok
+test_engine_result_complete_eligible_no_submit_t33 (tests.test_task_runner_engine_mode.TestVerifiedCandidate.test_engine_result_complete_eligible_no_submit_t33)
+#6 complete + verified candidate → eligible → T-33 no-submit。 ... ok
+test_engine_result_complete_no_candidate_not_eligible (tests.test_task_runner_engine_mode.TestVerifiedCandidate.test_engine_result_complete_no_candidate_not_eligible)
+#6b complete 但无 verified candidate → 不 eligible → T-31。 ... ok
+test_malformed_verifications_not_eligible (tests.test_task_runner_engine_mode.TestVerifiedCandidate.test_malformed_verifications_not_eligible)
+#6c 畸形 verifications → False 不抛 TypeError → T-31。 ... ok
+test_nonempty_report_without_verified_candidate_rejected (tests.test_task_runner_engine_mode.TestVerifiedCandidate.test_nonempty_report_without_verified_candidate_rejected)
+#6b 非空 final_report 不是显式验证信号 → 不 eligible。 ... ok
+test_verified_candidate_strict_types (tests.test_task_runner_engine_mode.TestVerifiedCandidate.test_verified_candidate_strict_types)
+#6d 严格类型边界：degraded/dg_reason/evidence/verifications。 ... ok
+test_verified_candidate_verdict_strict_types (tests.test_task_runner_engine_mode.TestVerifiedCandidate.test_verified_candidate_verdict_strict_types)
+#6d verdict 缺失/None/123/其他非 str → 全部 False。 ... ok
+
+----------------------------------------------------------------------
+Ran 33 tests in 3.249s
+
+OK
+exit_code: 0
+
+== 2/4 全量 discover ==
+..........ss......................................................................................................................................xxxxx............x.................................................................................................................................................................................................................................................................................................................................................................................................................s.........................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 735 tests in 129.388s
+
+OK (skipped=3, expected failures=6)
+
+== 3/4 verify-arena.sh 尾部 ==
+
+== 4/4 core acceptance info (informational, M5) ==
+demo closed loop: tasks=2/2 evidence=8/8 ledger=10/10 (fresh-run counts above)
+state sequence: SYNCING->READY->RUNNING->VERIFYING->SUBMITTING->SETTLED
+-- old-88 assertion set (10 files) single run --
+Ran 88 tests in 8.865s
+
+OK
+
+verify-arena: PASS (tests_ran=735 tests_rc=0 demo_rc=0 cred_hits=0)
+
+== 4/4 旧 88 + M15 ==
+Ran 88 tests in 8.831s
+
+OK
+Ran 10 tests in 0.026s
+
+OK
