@@ -1,0 +1,49 @@
+python: Python 3.12.10
+== 1/3 unit tests ==
+test_unknown_tool_bad_request (test_tool_args_schema.ToolArgsIntegration.test_unknown_tool_bad_request) ... ok
+test_valid_args_reach_execution (test_tool_args_schema.ToolArgsIntegration.test_valid_args_reach_execution)
+参数合法 → 进入执行（这里用 noop 工具）。 ... ok
+
+----------------------------------------------------------------------
+Ran 735 tests in 84.275s
+
+OK (skipped=3, expected failures=6)
+
+== 2/3 demo closed loop (fresh temp dir) ==
+== v0 M1 demo: local mock single-agent closed loop ==
+run_id: e0723acd
+data_dir: C:\Users\Lenovo\AppData\Local\Temp\arena-verify-ll49o3
+tasks run: 2
+  task=local-mock://task-001 ok=True transitions=SYNCING->READY->RUNNING->VERIFYING->SUBMITTING->SETTLED
+  task=local-mock://task-002 ok=True transitions=SYNCING->READY->RUNNING->VERIFYING->SUBMITTING->SETTLED
+
+== persisted files ==
+  audit\audit.jsonl  4963B  sha256:7be5322ce1b66a17
+  evidence\evidence.jsonl  6532B  sha256:466b8eec02356d81
+  ledger\ledger.jsonl  4647B  sha256:aef985505b631510
+  state\checkpoint.json  486B  sha256:cb377d0f53a2ab8f
+  state\checkpoint.prev.json  627B  sha256:fe5762edaf7ee7b0
+  total: 17255B
+
+evidence integrity: ok=True rows=8 errors=[]
+checkpoint load_latest: OK SETTLED
+
+platform atomicity notes: ['dir_fsync_unavailable:PermissionError']
+platform notes in audit: ['dir_fsync_unavailable:PermissionError']
+ledger rows: 10
+fresh-run counts: tasks=2/2 evidence=8/8 ledger=10/10 ok=True
+
+M1 demo: PASS
+
+== 3/3 credential grep (fake key must be 0 hits in demo dir) ==
+credential hits in /tmp/arena-verify-ll49o3: 0
+
+== 4/4 core acceptance info (informational, M5) ==
+demo closed loop: tasks=2/2 evidence=8/8 ledger=10/10 (fresh-run counts above)
+state sequence: SYNCING->READY->RUNNING->VERIFYING->SUBMITTING->SETTLED
+-- old-88 assertion set (10 files) single run --
+Ran 88 tests in 2.117s
+
+OK
+
+verify-arena: PASS (tests_ran=735 tests_rc=0 demo_rc=0 cred_hits=0)
